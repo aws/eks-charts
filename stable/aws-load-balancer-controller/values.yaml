@@ -8,7 +8,7 @@ revisionHistoryLimit: 10
 
 image:
   repository: public.ecr.aws/eks/aws-load-balancer-controller
-  tag: v3.7.1
+  tag: v3.8.0
   pullPolicy: IfNotPresent
 
 runtimeClassName: ""
@@ -415,6 +415,9 @@ disableRestrictedSecurityGroupRules:
 
 # maxTargetsPerTargetGroup specifies the maximum number of targets that the controller will attempt to add to a given ELB instance
 maxTargetsPerTargetGroup:
+
+# quicCidEncryptionUsePodIdentity makes the controller use EKS Pod Identity instead of IRSA for QUIC CID encryption key access (default false)
+quicCidEncryptionUsePodIdentity:
 
 # controllerConfig specifies controller configuration
 controllerConfig:
