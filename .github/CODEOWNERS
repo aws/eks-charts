@@ -1,6 +1,6 @@
 # These owners will be the default owners for everything in
 # the repo. Unless a later match takes precedence,
-*       @dims
+*       @sgundapu
 
 /stable/appmesh-*/ @aws/app-mesh-eks-admin
 
