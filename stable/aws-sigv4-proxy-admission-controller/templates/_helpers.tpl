@@ -49,10 +49,22 @@ Create the name of the service account to use
 {{- end -}}
 
 {{/*
-Generate certificates for webhook
+Certificates for webhook. The controller reads its certificate only when it starts, so an upgrade must keep the
+existing one. A new CA would make the API server reject the running pod.
 */}}
 {{- define "aws-sigv4-proxy-admission-controller.gen-certs" -}}
 {{- $fullName := ( include "aws-sigv4-proxy-admission-controller.fullname" . ) -}}
+{{- $secret := lookup "v1" "Secret" .Release.Namespace ( printf "%s-webhook-certs" $fullName ) | default dict -}}
+{{- $webhookConfig := lookup "admissionregistration.k8s.io/v1" "MutatingWebhookConfiguration" "" ( printf "%s-webhook-config" $fullName ) | default dict -}}
+{{- $webhook := first ( $webhookConfig.webhooks | default ( list dict ) ) -}}
+{{- $caCert := dig "clientConfig" "caBundle" "" $webhook -}}
+{{- $clientCert := dig "data" "cert.pem" "" $secret -}}
+{{- $clientKey := dig "data" "key.pem" "" $secret -}}
+{{- if and $caCert $clientCert $clientKey -}}
+caCert: {{ $caCert }}
+clientCert: {{ $clientCert }}
+clientKey: {{ $clientKey }}
+{{- else -}}
 {{- $serviceName := ( printf "%s-%s" $fullName "webhook-service" ) -}}
 {{- $altNames := list ( printf "%s.%s" $serviceName .Release.Namespace ) ( printf "%s.%s.svc" $serviceName .Release.Namespace ) -}}
 {{- $ca := genCA "aws-sigv4-proxy-admission-controller-ca" 3650 -}}
@@ -60,4 +72,5 @@ Generate certificates for webhook
 caCert: {{ $ca.Cert | b64enc }}
 clientCert: {{ $cert.Cert | b64enc }}
 clientKey: {{ $cert.Key | b64enc }}
+{{- end -}}
 {{- end -}}
